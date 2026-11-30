@@ -1,12 +1,13 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:travelfile/services/user_service.dart';
 
 class GoogleAuthController {
   final FirebaseAuth _auth = FirebaseAuth.instance;
-  final dynamic googleSignIn = GoogleSignIn.instance;
+  final GoogleSignIn googleSignIn = GoogleSignIn.instance;
 
-  signInWithGoogle() async {
+  Future<User?> signInWithGoogle() async {
     try {
       await googleSignIn.initialize();
 
@@ -14,26 +15,26 @@ class GoogleAuthController {
 
       final GoogleSignInAuthentication googleAuth = googleUser.authentication;
       final AuthCredential credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.idToken,
         idToken: googleAuth.idToken,
       );
 
       final UserCredential userCredential = await _auth.signInWithCredential(
         credential,
       );
-      FirebaseFirestore.instance.collection('usuarios').doc(googleUser.id).set({
-        'uid': googleUser.id,
-        'LoginMetodo': 'Google',
-        'nome': googleUser.displayName,
-        'email': googleUser.email,
-        'photoUrl': googleUser.photoUrl,
-        'dataCadastro': DateTime.now(),
-        'status': 'ativo',
-        'isPremium': false,
-      });
-      return userCredential.user;
+      final user = userCredential.user;
+
+      if (user != null) {
+        // Documento indexado pelo uid do Firebase (não pelo id do Google).
+        await UserService.syncSocialUser(
+          user: user,
+          loginMetodo: 'Google',
+          nome: googleUser.displayName,
+          email: googleUser.email,
+        );
+      }
+      return user;
     } catch (e) {
-      print('Erro ao autenticar com o Google: $e');
+      debugPrint('Erro ao autenticar com o Google: $e');
       return null;
     }
   }

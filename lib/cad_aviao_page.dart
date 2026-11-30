@@ -10,7 +10,6 @@ import 'package:path/path.dart' as p;
 import 'package:travelfile/app_theme.dart';
 //import 'package:travelfile/aviao_page.dart';
 import 'package:travelfile/shared_widgets.dart';
-import 'package:travelfile/services/user_service.dart';
 
 class CadAviaoPage extends StatefulWidget {
   const CadAviaoPage({super.key});
@@ -26,22 +25,8 @@ class _CadAviaoPageState extends State<CadAviaoPage> {
   double _uploadProgress = 0;
 
   Future<void> _selectFile() async {
-    final isPremium = await UserService.isUserPremium();
-    if (!isPremium && _selectedFiles.isNotEmpty) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Usuários gratuitos podem enviar apenas 1 arquivo. Assine o Premium para enviar mais arquivos.',
-            ),
-          ),
-        );
-      }
-      return;
-    }
-
     final result = await FilePicker.platform.pickFiles(
-      allowMultiple: isPremium,
+      allowMultiple: true,
       type: FileType.custom,
       allowedExtensions: ['jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx'],
     );
@@ -63,28 +48,6 @@ class _CadAviaoPageState extends State<CadAviaoPage> {
       _isUploading = true;
       _uploadProgress = 0;
     });
-    final isPremium = await UserService.isUserPremium();
-    if (!isPremium) {
-      final listResult =
-          await FirebaseStorage.instance
-              .ref('files/${auth.currentUser!.uid}/aviao')
-              .listAll();
-      if (listResult.items.length + _selectedFiles.length > 1) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Você já atingiu o limite de 1 arquivo. Assine o Premium!',
-              ),
-            ),
-          );
-        }
-        setState(() {
-          _isUploading = false;
-        });
-        return;
-      }
-    }
     try {
       for (int i = 0; i < _selectedFiles.length; i++) {
         final file = _selectedFiles[i];

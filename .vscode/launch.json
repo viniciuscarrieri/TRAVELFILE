@@ -9,6 +9,7 @@
             "name": "Android",
             "request": "launch",
             "type": "dart",
+            "args": ["--dart-define-from-file=app_check_debug.json"],
             "deviceId": "emulator-5554",
         },
 
@@ -16,13 +17,15 @@
             "name": "iPhone", 
             "request": "launch",
             "type": "dart",
-            "deviceId": "40BB1231-1271-46B7-B434-A6107039AC3C",
+            "args": ["--dart-define-from-file=app_check_debug.json"],
+            "deviceId": "995BDC1E-A246-4BD4-A365-02DD192E9708",
         },
 
         {
             "name": "iPhone Vinicius", 
             "request": "launch",
             "type": "dart",
+            "args": ["--dart-define-from-file=app_check_debug.json"],
             "deviceId": "00008120-000E79D62190A01E",
         },
 
@@ -30,6 +33,7 @@
             "name": "iPhone Vinicius - Wifi", 
             "request": "launch",
             "type": "dart",
+            "args": ["--dart-define-from-file=app_check_debug.json"],
             "deviceId": "00008120-000E79D62190A01E",
         },
 
@@ -37,6 +41,7 @@
             "name":"chrome",
             "request": "launch",
             "type": "dart",
+            "args": ["--dart-define-from-file=app_check_debug.json"],
             "deviceId": "chrome",
         }
     ],

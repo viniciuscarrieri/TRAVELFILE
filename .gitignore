@@ -43,3 +43,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Token de debug do App Check (segredo - não versionar)
+app_check_debug.json

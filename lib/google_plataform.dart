@@ -121,8 +121,6 @@ class SignInDemoState extends State<SignInDemo> {
 
     return <String, String>{
       'Authorization': 'Bearer ${tokens.accessToken}',
-      // TODO(kevmoo): Use the correct value once it's available.
-      // See https://github.com/flutter/flutter/issues/80905
       'X-Goog-AuthUser': '0',
     };
   }

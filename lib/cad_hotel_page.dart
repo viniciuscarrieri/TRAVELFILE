@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:travelfile/app_theme.dart';
 import 'package:travelfile/cad_aviao_page.dart' show CadUploadPage;
-import 'package:travelfile/services/user_service.dart';
 
 class CadHotelPage extends StatefulWidget {
   const CadHotelPage({super.key});
@@ -22,21 +21,8 @@ class _CadHotelPageState extends State<CadHotelPage> {
   double _uploadProgress = 0;
 
   Future<void> _selectFile() async {
-    final isPremium = await UserService.isUserPremium();
-    if (!isPremium && _selectedFiles.isNotEmpty) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Usuários gratuitos podem enviar apenas 1 arquivo. Assine o Premium!',
-            ),
-          ),
-        );
-      }
-      return;
-    }
     final result = await FilePicker.platform.pickFiles(
-      allowMultiple: isPremium,
+      allowMultiple: true,
       type: FileType.custom,
       allowedExtensions: ['jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx'],
     );
@@ -49,32 +35,6 @@ class _CadHotelPageState extends State<CadHotelPage> {
 
   Future<void> _uploadFiles() async {
     if (_selectedFiles.isEmpty) return;
-    setState(() {
-      _isUploading = true;
-      _uploadProgress = 0;
-    });
-    final isPremium = await UserService.isUserPremium();
-    if (!isPremium) {
-      final listResult =
-          await FirebaseStorage.instance
-              .ref('files/${auth.currentUser!.uid}/hotel')
-              .listAll();
-      if (listResult.items.length + _selectedFiles.length > 1) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Você já atingiu o limite de 1 arquivo. Assine o Premium para enviar mais arquivos!',
-              ),
-            ),
-          );
-        }
-        setState(() {
-          _isUploading = false;
-        });
-        return;
-      }
-    }
     setState(() {
       _isUploading = true;
       _uploadProgress = 0;
@@ -145,21 +105,8 @@ class _CadCarroPageState extends State<CadCarroPage> {
   double _uploadProgress = 0;
 
   Future<void> _selectFile() async {
-    final isPremium = await UserService.isUserPremium();
-    if (!isPremium && _selectedFiles.isNotEmpty) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Usuários gratuitos podem enviar apenas 1 arquivo. Assine o Premium para enviar mais arquivos!',
-            ),
-          ),
-        );
-      }
-      return;
-    }
     final result = await FilePicker.platform.pickFiles(
-      allowMultiple: isPremium,
+      allowMultiple: true,
       type: FileType.custom,
       allowedExtensions: ['jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx'],
     );
@@ -172,32 +119,6 @@ class _CadCarroPageState extends State<CadCarroPage> {
 
   Future<void> _uploadFiles() async {
     if (_selectedFiles.isEmpty) return;
-    setState(() {
-      _isUploading = true;
-      _uploadProgress = 0;
-    });
-    final isPremium = await UserService.isUserPremium();
-    if (!isPremium) {
-      final listResult =
-          await FirebaseStorage.instance
-              .ref('files/${auth.currentUser!.uid}/carro')
-              .listAll();
-      if (listResult.items.length + _selectedFiles.length > 1) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Você já atingiu o limite de 1 arquivo. Assine o Premium para enviar mais arquivos!',
-              ),
-            ),
-          );
-        }
-        setState(() {
-          _isUploading = false;
-        });
-        return;
-      }
-    }
     setState(() {
       _isUploading = true;
       _uploadProgress = 0;
@@ -268,21 +189,8 @@ class _CadIngressosPageState extends State<CadIngressosPage> {
   double _uploadProgress = 0;
 
   Future<void> _selectFile() async {
-    final isPremium = await UserService.isUserPremium();
-    if (!isPremium && _selectedFiles.isNotEmpty) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Usuários gratuitos podem enviar apenas 1 arquivo. Assine o Premium para enviar mais arquivos!',
-            ),
-          ),
-        );
-      }
-      return;
-    }
     final result = await FilePicker.platform.pickFiles(
-      allowMultiple: isPremium,
+      allowMultiple: true,
       type: FileType.custom,
       allowedExtensions: ['jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx'],
     );
@@ -295,32 +203,6 @@ class _CadIngressosPageState extends State<CadIngressosPage> {
 
   Future<void> _uploadFiles() async {
     if (_selectedFiles.isEmpty) return;
-    setState(() {
-      _isUploading = true;
-      _uploadProgress = 0;
-    });
-    final isPremium = await UserService.isUserPremium();
-    if (!isPremium) {
-      final listResult =
-          await FirebaseStorage.instance
-              .ref('files/${auth.currentUser!.uid}/ingressos')
-              .listAll();
-      if (listResult.items.length + _selectedFiles.length > 1) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Você já atingiu o limite de 1 arquivo. Assine o Premium para enviar mais arquivos!',
-              ),
-            ),
-          );
-        }
-        setState(() {
-          _isUploading = false;
-        });
-        return;
-      }
-    }
     setState(() {
       _isUploading = true;
       _uploadProgress = 0;
@@ -391,21 +273,8 @@ class _CadSeguroPageState extends State<CadSeguroPage> {
   double _uploadProgress = 0;
 
   Future<void> _selectFile() async {
-    final isPremium = await UserService.isUserPremium();
-    if (!isPremium && _selectedFiles.isNotEmpty) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Usuários gratuitos podem enviar apenas 1 arquivo. Assine o Premium para enviar mais arquivos!',
-            ),
-          ),
-        );
-      }
-      return;
-    }
     final result = await FilePicker.platform.pickFiles(
-      allowMultiple: isPremium,
+      allowMultiple: true,
       type: FileType.custom,
       allowedExtensions: ['jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx'],
     );
@@ -418,32 +287,6 @@ class _CadSeguroPageState extends State<CadSeguroPage> {
 
   Future<void> _uploadFiles() async {
     if (_selectedFiles.isEmpty) return;
-    setState(() {
-      _isUploading = true;
-      _uploadProgress = 0;
-    });
-    final isPremium = await UserService.isUserPremium();
-    if (!isPremium) {
-      final listResult =
-          await FirebaseStorage.instance
-              .ref('files/${auth.currentUser!.uid}/seguro')
-              .listAll();
-      if (listResult.items.length + _selectedFiles.length > 1) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Você já atingiu o limite de 1 arquivo. Assine o Premium para enviar mais arquivos!',
-              ),
-            ),
-          );
-        }
-        setState(() {
-          _isUploading = false;
-        });
-        return;
-      }
-    }
     setState(() {
       _isUploading = true;
       _uploadProgress = 0;
@@ -514,21 +357,8 @@ class _CadTransferPageState extends State<CadTransferPage> {
   double _uploadProgress = 0;
 
   Future<void> _selectFile() async {
-    final isPremium = await UserService.isUserPremium();
-    if (!isPremium && _selectedFiles.isNotEmpty) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Usuários gratuitos podem enviar apenas 1 arquivo. Assine o Premium para enviar mais arquivos!',
-            ),
-          ),
-        );
-      }
-      return;
-    }
     final result = await FilePicker.platform.pickFiles(
-      allowMultiple: isPremium,
+      allowMultiple: true,
       type: FileType.custom,
       allowedExtensions: ['jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx'],
     );
@@ -541,32 +371,6 @@ class _CadTransferPageState extends State<CadTransferPage> {
 
   Future<void> _uploadFiles() async {
     if (_selectedFiles.isEmpty) return;
-    setState(() {
-      _isUploading = true;
-      _uploadProgress = 0;
-    });
-    final isPremium = await UserService.isUserPremium();
-    if (!isPremium) {
-      final listResult =
-          await FirebaseStorage.instance
-              .ref('files/${auth.currentUser!.uid}/transfer')
-              .listAll();
-      if (listResult.items.length + _selectedFiles.length > 1) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Você já atingiu o limite de 1 arquivo. Assine o Premium para enviar mais arquivos!',
-              ),
-            ),
-          );
-        }
-        setState(() {
-          _isUploading = false;
-        });
-        return;
-      }
-    }
     setState(() {
       _isUploading = true;
       _uploadProgress = 0;

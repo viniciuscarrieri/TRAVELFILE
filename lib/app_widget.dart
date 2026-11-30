@@ -1,16 +1,11 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:travelfile/app_controller.dart';
 import 'package:travelfile/app_theme.dart';
 import 'package:travelfile/auth_check.dart';
 import 'package:travelfile/aviao_page.dart';
 import 'package:travelfile/cad_aviao_page.dart';
-import 'package:travelfile/cad_carro_page.dart';
 import 'package:travelfile/cad_hotel_page.dart';
-import 'package:travelfile/cad_ingressos_page.dart';
 import 'package:travelfile/cad_metodo_login.dart';
-import 'package:travelfile/cad_seguro_page.dart';
-import 'package:travelfile/cad_transfer_page.dart';
 import 'package:travelfile/cadastro_pag.dart';
 import 'package:travelfile/carro_page.dart';
 import 'package:travelfile/change_password.dart';

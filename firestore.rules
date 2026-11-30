@@ -1,0 +1,49 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.get('isADM', false) == true;
+    }
+
+    // Na criação, o usuário não pode se declarar Premium nem administrador.
+    function safeOnCreate() {
+      let d = request.resource.data;
+      return d.get('isPremium', false) == false
+        && d.get('isADM', false) == false;
+    }
+
+    // Na atualização, isPremium/isADM só podem permanecer iguais
+    // (ou ser definidos como false, usado por ensurePremiumFlagExists).
+    function safeOnUpdate() {
+      let novo = request.resource.data;
+      let atual = resource.data;
+      return (novo.get('isPremium', false) == atual.get('isPremium', false)
+               || novo.get('isPremium', false) == false)
+        && (novo.get('isADM', false) == atual.get('isADM', false)
+               || novo.get('isADM', false) == false);
+    }
+
+    match /usuarios/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) && safeOnCreate();
+      allow update: if (isOwner(uid) && safeOnUpdate()) || isAdmin();
+      allow delete: if isOwner(uid) || isAdmin();
+    }
+
+    // Todo o resto é negado por padrão.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -24,6 +24,42 @@ class UserService {
     }
   }
 
+  /// Cria ou atualiza o documento do usuário após login social (Google/Apple).
+  ///
+  /// Usa sempre o `uid` do Firebase como ID do documento. Os campos
+  /// `isPremium`/`isADM` só são definidos na criação — logins posteriores
+  /// nunca os alteram, para não revogar o Premium liberado pela agência.
+  static Future<void> syncSocialUser({
+    required User user,
+    required String loginMetodo,
+    String? nome,
+    String? email,
+  }) async {
+    final docRef = _firestore.collection('usuarios').doc(user.uid);
+    final doc = await docRef.get();
+
+    final perfil = <String, dynamic>{
+      'uid': user.uid,
+      'LoginMetodo': loginMetodo,
+      if (nome != null && nome.isNotEmpty) 'nome': nome,
+      if (email != null && email.isNotEmpty) 'email': email,
+      if (user.photoURL != null) 'photoUrl': user.photoURL,
+      'ultimoLogin': FieldValue.serverTimestamp(),
+    };
+
+    if (!doc.exists) {
+      await docRef.set({
+        ...perfil,
+        'dataCadastro': FieldValue.serverTimestamp(),
+        'status': 'ativo',
+        'isPremium': false,
+        'isADM': false,
+      });
+    } else {
+      await docRef.set(perfil, SetOptions(merge: true));
+    }
+  }
+
   /// Verifica e garante que o documento do usuário atual tenha a flag isPremium configurada
   static Future<void> ensurePremiumFlagExists() async {
     try {

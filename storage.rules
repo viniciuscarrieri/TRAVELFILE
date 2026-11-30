@@ -1,0 +1,33 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Documentos de viagem: files/{uid}/{categoria}/{arquivo}
+    match /files/{uid}/{categoria}/{fileName} {
+
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      function categoriaValida() {
+        return categoria in ['aviao', 'hotel', 'transfer', 'carro', 'ingressos', 'seguro'];
+      }
+
+      allow read, delete: if isOwner();
+
+      // Upload: apenas o dono, em categoria conhecida, até 20 MB.
+      // OBS: o limite de 1 arquivo para usuários gratuitos NÃO pode ser
+      // verificado aqui (regras do Storage não conseguem contar arquivos);
+      // para isso é necessária uma Cloud Function.
+      allow create, update: if isOwner()
+        && categoriaValida()
+        && request.resource.size < 20 * 1024 * 1024;
+    }
+
+    // Todo o resto é negado por padrão.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

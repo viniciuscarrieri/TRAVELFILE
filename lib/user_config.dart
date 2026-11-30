@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:travelfile/app_theme.dart';
+import 'package:travelfile/services/account_service.dart';
 
 class UserConfigPage extends StatefulWidget {
   const UserConfigPage({super.key});
@@ -18,6 +19,7 @@ class _UserConfigPageState extends State<UserConfigPage> {
   late TextEditingController _emailController;
   late TextEditingController _phoneController;
   bool _isSaving = false;
+  bool _isDeleting = false;
 
   @override
   void initState() {
@@ -88,6 +90,92 @@ class _UserConfigPageState extends State<UserConfigPage> {
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
+  }
+
+  Future<void> _confirmDeleteAccount() async {
+    final isPassword = AccountService.currentProvider == 'password';
+    final passwordCtrl = TextEditingController();
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Excluir conta'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Sua conta e todos os documentos enviados serão apagados '
+              'permanentemente. Esta ação não pode ser desfeita.',
+            ),
+            if (isPassword) ...[
+              const SizedBox(height: 16),
+              TextField(
+                controller: passwordCtrl,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: 'Confirme sua senha',
+                  prefixIcon: Icon(Icons.lock_outline),
+                ),
+              ),
+            ] else ...[
+              const SizedBox(height: 12),
+              const Text(
+                'Você precisará confirmar seu login novamente.',
+                style: TextStyle(fontSize: 13),
+              ),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.danger),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Excluir'),
+          ),
+        ],
+      ),
+    );
+
+    final password = passwordCtrl.text;
+    passwordCtrl.dispose();
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isDeleting = true);
+    try {
+      await AccountService.deleteAccount(password: password);
+      if (!mounted) return;
+      Navigator.of(context).pushNamedAndRemoveUntil('/', (_) => false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Conta excluída com sucesso.')),
+      );
+    } on FirebaseAuthException catch (e) {
+      final msg = switch (e.code) {
+        'missing-password' => 'Digite sua senha para confirmar.',
+        'wrong-password' || 'invalid-credential' => 'Senha incorreta.',
+        'user-mismatch' => 'Confirme com a mesma conta que está logada.',
+        'requires-recent-login' =>
+          'Por segurança, saia e entre novamente antes de excluir a conta.',
+        _ => 'Não foi possível excluir a conta. Tente novamente.',
+      };
+      _showDeleteError(msg);
+    } catch (e) {
+      debugPrint('Erro ao excluir conta: $e');
+      _showDeleteError('Não foi possível excluir a conta. Tente novamente.');
+    } finally {
+      if (mounted) setState(() => _isDeleting = false);
+    }
+  }
+
+  void _showDeleteError(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(msg), backgroundColor: AppTheme.danger),
+    );
   }
 
   void _copyUID() {
@@ -262,6 +350,30 @@ class _UserConfigPageState extends State<UserConfigPage> {
                     child: OutlinedButton(
                       onPressed: () => Navigator.of(context).pop(),
                       child: const Text('Voltar'),
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+
+                  // Zona de perigo
+                  _SectionLabel(label: 'Conta'),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppTheme.danger,
+                        side: const BorderSide(color: AppTheme.danger),
+                      ),
+                      icon: _isDeleting
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.delete_forever_outlined),
+                      label: const Text('Excluir minha conta'),
+                      onPressed: _isDeleting ? null : _confirmDeleteAccount,
                     ),
                   ),
                   const SizedBox(height: 40),

@@ -34,7 +34,8 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
 
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
-      Navigator.of(context).pushReplacementNamed('/home');
+      // Sessão existente: exige biometria/senha do aparelho antes da home.
+      Navigator.of(context).pushReplacementNamed('/authCheck');
     } else {
       Navigator.of(context).pushReplacementNamed('/');
     }
